@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FileVault">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#6c63ff" id="meta-theme">
+<meta name="description" content="Read PDFs, images, HTML, video, audio & more. 100% offline. Nothing leaves your device.">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<title>FileVault — File Reader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   RESET
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.5;min-height:100dvh;overflow:hidden}
+button,input,select{font-family:inherit}
+img,video,canvas{display:block;max-width:100%}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   THEME TOKENS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+:root{
+  --radius:10px;
+  --radius-lg:16px;
+  --transition:0.2s ease;
+}
+[data-theme="dark"]{
+  --bg:       #0c0e15;
+  --surface:  #13161f;
+  --surface2: #191d28;
+  --surface3: #1f2333;
+  --surface4: #252a3a;
+  --overlay:  rgba(0,0,0,0.6);
+  --border:   rgba(255,255,255,0.06);
+  --border2:  rgba(255,255,255,0.11);
+  --border3:  rgba(255,255,255,0.18);
+  --text:     #eef0f8;
+  --text2:    #8890ad;
+  --text3:    #4e5470;
+  --accent:   #6C63FF;
+  --accent-h: #7c74ff;
+  --accent-bg:rgba(108,99,255,0.12);
+  --accent-bd:rgba(108,99,255,0.28);
+  --green:    #1fca78;
+  --green-bg: rgba(31,202,120,0.1);
+  --green-bd: rgba(31,202,120,0.22);
+  --amber:    #f59e0b;
+  --red:      #f4485a;
+  --red-bg:   rgba(244,72,90,0.1);
+  --cyan:     #22d3ee;
+  --shadow:   0 8px 32px rgba(0,0,0,0.45);
+  --shadow-sm:0 2px 8px rgba(0,0,0,0.3);
+}
+[data-theme="light"]{
+  --bg:       #f1f3fa;
+  --surface:  #ffffff;
+  --surface2: #f7f8fd;
+  --surface3: #eef0f9;
+  --surface4: #e6e9f5;
+  --overlay:  rgba(0,0,0,0.35);
+  --border:   rgba(0,0,0,0.07);
+  --border2:  rgba(0,0,0,0.12);
+  --border3:  rgba(0,0,0,0.2);
+  --text:     #181a2e;
+  --text2:    #4a5080;
+  --text3:    #9399b8;
+  --accent:   #5B52F0;
+  --accent-h: #6b63f5;
+  --accent-bg:rgba(91,82,240,0.08);
+  --accent-bd:rgba(91,82,240,0.22);
+  --green:    #0fa160;
+  --green-bg: rgba(15,161,96,0.08);
+  --green-bd: rgba(15,161,96,0.2);
+  --amber:    #c47d0a;
+  --red:      #dc2626;
+  --red-bg:   rgba(220,38,38,0.08);
+  --cyan:     #0891b2;
+  --shadow:   0 8px 32px rgba(0,0,0,0.1);
+  --shadow-sm:0 2px 8px rgba(0,0,0,0.07);
+}
+
+body{background:var(--bg);color:var(--text)}
+
+/* scrollbars */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border3);border-radius:4px}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   INSTALL FLIP BANNER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+#install-wrap{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  transform:translateY(-100%);
+  transition:transform 0.45s cubic-bezier(0.34,1.56,0.64,1);
+  will-change:transform;
+}
+#install-wrap.visible{transform:translateY(0)}
+
+.install-card{
+  margin:10px 12px;
+  background:linear-gradient(135deg,var(--surface2) 0%,var(--surface3) 100%);
+  border:1px solid var(--accent-bd);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.install-main{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 14px 14px 14px;
+}
+.install-icon{
+  width:50px;height:50px;border-radius:14px;flex-shrink:0;
+  background:var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;
+  box-shadow:0 4px 16px rgba(108,99,255,0.4);
+}
+.install-copy{flex:1;min-width:0}
+.install-title{font-size:14px;font-weight:700;color:var(--text);letter-spacing:-0.2px}
+.install-sub{font-size:12px;color:var(--text2);margin-top:2px;line-height:1.4}
+.install-btns{display:flex;gap:8px;align-items:center;flex-shrink:0}
+#btn-install{
+  background:var(--accent);color:#fff;border:none;cursor:pointer;
+  padding:9px 16px;border-radius:10px;font-size:13px;font-weight:700;
+  white-space:nowrap;transition:background var(--transition),transform var(--transition);
+  box-shadow:0 2px 10px rgba(108,99,255,0.4);
+}
+#btn-install:hover{background:var(--accent-h);transform:translateY(-1px)}
+#btn-dismiss{
+  background:transparent;border:1px solid var(--border2);color:var(--text3);
+  cursor:pointer;padding:8px 10px;border-radius:9px;font-size:13px;transition:all var(--transition);
+}
+#btn-dismiss:hover{background:var(--surface4);color:var(--text2)}
+.install-ios{
+  display:none;
+  align-items:center;gap:10px;
+  padding:10px 14px;
+  background:var(--accent-bg);
+  border-top:1px solid var(--accent-bd);
+  font-size:12px;color:var(--text2);line-height:1.5;
+}
+.ios-arrow{font-size:18px;flex-shrink:0}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   HEADER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.header{
+  height:56px;
+  display:flex;align-items:center;gap:10px;
+  padding:0 14px;
+  padding-left:max(14px,env(safe-area-inset-left));
+  padding-right:max(14px,env(safe-area-inset-right));
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:200;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none}
+.logo-mark{
+  width:34px;height:34px;
+  background:var(--accent);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;flex-shrink:0;
+  box-shadow:0 3px 12px rgba(108,99,255,0.4);
+}
+.logo-name{font-size:16px;font-weight:800;letter-spacing:-0.4px;color:var(--text)}
+.logo-pill{
+  font-size:9px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-bg);border:1px solid var(--accent-bd);
+  padding:2px 6px;border-radius:5px;
+}
+.hdr-space{flex:1}
+.hdr-actions{display:flex;align-items:center;gap:8px}
+.privacy-badge{
+  display:flex;align-items:center;gap:6px;
+  background:var(--green-bg);border:1px solid var(--green-bd);
+  border-radius:99px;padding:5px 11px;
+  font-size:11px;font-weight:600;color:var(--green);
+  white-space:nowrap;
+}
+.privacy-dot{
+  width:6px;height:6px;border-radius:50%;background:var(--green);
+  animation:blink 2.4s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.35}}
+.hdr-btn{
+  width:36px;height:36px;border-radius:10px;
+  background:var(--surface3);border:1px solid var(--border);
+  color:var(--text2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;transition:all var(--transition);flex-shrink:0;
+}
+.hdr-btn:hover{background:var(--surface4);color:var(--text);border-color:var(--border2)}
+.hdr-btn.menu-btn{display:none}
+.hdr-open-label{
+  display:flex;align-items:center;gap:6px;
+  background:var(--accent);color:#fff;
+  border:none;border-radius:10px;padding:7px 14px;
+  font-size:13px;font-weight:600;cursor:pointer;
+  transition:all var(--transition);
+  box-shadow:0 2px 10px rgba(108,99,255,0.3);
+  white-space:nowrap;
+}
+.hdr-open-label:hover{background:var(--accent-h);transform:translateY(-1px)}
+/* visually hidden but available to script/click() */
+.visually-hidden{position:absolute!important;left:-9999px!important;width:0!important;height:0!important;opacity:0!important}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   APP SHELL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.shell{
+  display:flex;
+  height:calc(100dvh - 56px);
+  overflow:hidden;
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   SIDEBAR
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.sidebar{
+  width:272px;flex-shrink:0;
+  display:flex;flex-direction:column;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  overflow:hidden;
+  transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* drop zone */
+.sb-drop-area{padding:12px 12px 8px}
+.drop-zone{
+  border:1.5px dashed var(--border2);
+  border-radius:var(--radius-lg);
+  padding:20px 14px;
+  text-align:center;
+  cursor:pointer;
+  position:relative;
+  background:var(--surface2);
+  transition:all 0.2s;
+}
+.drop-zone:hover,.drop-zone.dragover{border-color:var(--accent);background:var(--accent-bg)}
+.drop-zone input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.dz-icon{font-size:28px;margin-bottom:8px;display:block}
+.dz-h{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px}
+.dz-p{font-size:11px;color:var(--text3)}
+.dz-tags{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:10px}
+.dz-tag{font-size:9px;font-weight:700;letter-spacing:0.4px;padding:2px 7px;border-radius:5px;border:1px solid}
+.tag-pdf{color:#fb7a5c;border-color:rgba(251,122,92,0.3);background:rgba(251,122,92,0.08)}
+.tag-img{color:var(--cyan);border-color:rgba(34,211,238,0.3);background:rgba(34,211,238,0.08)}
+.tag-web{color:var(--amber);border-color:rgba(245,158,11,0.3);background:rgba(245,158,11,0.08)}
+.tag-txt{color:var(--green);border-color:rgba(31,202,120,0.3);background:rgba(31,202,120,0.08)}
+.tag-vid{color:#f472b6;border-color:rgba(244,114,182,0.3);background:rgba(244,114,182,0.08)}
+.tag-csv{color:#a78bfa;border-color:rgba(167,139,250,0.3);background:rgba(167,139,250,0.08)}
+
+/* search */
+.sb-search{
+  display:flex;align-items:center;gap:8px;
+  margin:0 12px 6px;
+  background:var(--surface3);border:1px solid var(--border);border-radius:10px;
+  padding:8px 12px;
+}
+.sb-search input{
+  flex:1;background:none;border:none;outline:none;
+  color:var(--text);font-size:13px;min-width:0;
+}
+.sb-search input::placeholder{color:var(--text3)}
+.sb-search-ico{color:var(--text3);font-size:14px;flex-shrink:0}
+
+/* file list */
+.file-list{
+  flex:1;overflow-y:auto;padding:4px 8px;
+}
+.file-empty{
+  text-align:center;padding:32px 16px;
+  color:var(--text3);font-size:12px;line-height:1.9;
+}
+.file-empty-ico{font-size:34px;margin-bottom:10px;display:block;opacity:0.35}
+
+.file-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 10px;border-radius:10px;cursor:pointer;
+  border:1px solid transparent;margin-bottom:2px;
+  transition:background var(--transition),border-color var(--transition);
+}
+.file-item:hover{background:var(--surface3)}
+.file-item.active{background:var(--accent-bg);border-color:var(--accent-bd)}
+.fi-ico{font-size:20px;flex-shrink:0;width:26px;text-align:center}
+.fi-meta{flex:1;min-width:0}
+.fi-name{font-size:12px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fi-info{font-size:10px;color:var(--text3);margin-top:1px}
+.fi-del{
+  background:none;border:none;color:var(--text3);cursor:pointer;
+  padding:4px 5px;border-radius:6px;font-size:13px;
+  opacity:0;transition:all var(--transition);line-height:1;flex-shrink:0;
+}
+.file-item:hover .fi-del{opacity:1}
+.fi-del:hover{background:var(--red-bg);color:var(--red)}
+
+/* sidebar footer */
+.sb-foot{
+  padding:10px 14px 12px;
+  border-top:1px solid var(--border);
+}
+.sb-stats{display:flex;justify-content:space-between;margin-bottom:6px}
+.sb-stat-l{font-size:11px;color:var(--text3)}
+.sb-stat-r{font-size:11px;font-weight:600;color:var(--text2)}
+.sb-bar{height:3px;background:var(--surface4);border-radius:99px;overflow:hidden}
+.sb-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--cyan));border-radius:99px;transition:width 0.4s ease}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   VIEWER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.viewer{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+
+/* toolbar */
+.viewer-bar{
+  display:flex;align-items:center;gap:6px;
+  padding:9px 14px;
+  background:var(--surface);border-bottom:1px solid var(--border);
+  flex-shrink:0;overflow-x:auto;scrollbar-width:none;
+}
+.viewer-bar::-webkit-scrollbar{display:none}
+.vb-file{display:flex;align-items:center;gap:8px;min-width:0;flex-shrink:1}
+.vb-name{font-size:13px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+.vb-ext{
+  font-size:9px;font-weight:700;letter-spacing:0.5px;
+  padding:2px 7px;border-radius:5px;border:1px solid;flex-shrink:0;
+}
+.vb-gap{flex:1;min-width:4px}
+
+/* PDF pagination */
+.pdf-pg{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.pg-btn{
+  width:30px;height:30px;border-radius:8px;
+  background:var(--surface3);border:1px solid var(--border);
+  color:var(--text2);cursor:pointer;font-size:14px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all var(--transition);flex-shrink:0;
+}
+.pg-btn:hover:not(:disabled){background:var(--surface4);color:var(--text)}
+.pg-btn:disabled{opacity:0.3;cursor:default}
+.pg-inp{
+  width:44px;text-align:center;
+  background:var(--surface3);border:1px solid var(--border);
+  color:var(--text);border-radius:7px;padding:5px 3px;
+  font-size:12px;outline:none;
+}
+.pg-inp:focus{border-color:var(--accent-bd)}
+.pg-of{font-size:11px;color:var(--text3);white-space:nowrap}
+
+/* zoom */
+.zoom-row{
+  display:flex;align-items:center;gap:2px;
+  background:var(--surface3);border:1px solid var(--border);
+  border-radius:9px;padding:2px;flex-shrink:0;
+}
+.zm-btn{
+  width:28px;height:28px;border-radius:6px;background:none;border:none;
+  color:var(--text2);cursor:pointer;font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all var(--transition);
+}
+.zm-btn:hover{background:var(--surface4);color:var(--text)}
+.zm-val{font-size:11px;font-weight:600;color:var(--text2);min-width:36px;text-align:center}
+
+/* toolbar buttons */
+.tb-btn{
+  display:flex;align-items:center;gap:5px;
+  padding:6px 11px;border-radius:8px;
+  background:var(--surface3);border:1px solid var(--border);
+  color:var(--text2);font-size:12px;cursor:pointer;
+  transition:all var(--transition);white-space:nowrap;flex-shrink:0;
+}
+.tb-btn:hover{background:var(--surface4);color:var(--text)}
+.tb-btn.on{background:var(--accent-bg);border-color:var(--accent-bd);color:var(--accent)}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   VIEWER CONTENT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.viewer-body{
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  position:relative;scroll-behavior:smooth;
+  padding-bottom:calc(96px + env(safe-area-inset-bottom,0));
+}
+
+/* welcome */
+.welcome{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100%;padding:40px 24px;text-align:center;
+}
+.welcome-emo{font-size:58px;margin-bottom:22px;filter:drop-shadow(0 6px 16px rgba(108,99,255,0.3))}
+.welcome-h{font-size:26px;font-weight:800;letter-spacing:-0.5px;color:var(--text);margin-bottom:10px}
+.welcome-p{font-size:14px;color:var(--text2);max-width:380px;line-height:1.8;margin-bottom:30px}
+.format-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:10px;
+  width:100%;max-width:440px;margin-bottom:30px;
+}
+.fmt-card{
+  display:flex;align-items:center;gap:11px;
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:13px 14px;text-align:left;
+}
+.fmt-ico{font-size:22px;flex-shrink:0}
+.fmt-h{font-size:12px;font-weight:700;color:var(--text)}
+.fmt-p{font-size:10px;color:var(--text3);margin-top:1px}
+.open-btn{
+  display:inline-flex;align-items:center;gap:9px;
+  background:var(--accent);color:#fff;border:none;border-radius:12px;
+  padding:14px 30px;font-size:14px;font-weight:700;cursor:pointer;
+  transition:all var(--transition);
+  box-shadow:0 4px 20px rgba(108,99,255,0.4);
+  position:relative;z-index:250;
+}
+.open-btn:hover{background:var(--accent-h);transform:translateY(-2px);box-shadow:0 8px 28px rgba(108,99,255,0.45)}
+
+/* loading */
+.loading-view{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100%;gap:16px;
+}
+.spin{
+  width:36px;height:36px;border:3px solid var(--border2);
+  border-top-color:var(--accent);border-radius:50%;
+  animation:rotate 0.75s linear infinite;
+}
+@keyframes rotate{to{transform:rotate(360deg)}}
+.loading-txt{font-size:13px;color:var(--text3)}
+
+/* ─── PDF ─── */
+.pdf-wrap{
+  padding:20px 16px;
+  display:flex;flex-direction:column;align-items:center;
+  gap:14px;min-height:100%;
+}
+.pdf-page{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  width:100%;max-width:860px;
+}
+.pdf-canvas{
+  max-width:100%;border-radius:8px;
+  box-shadow:0 0 0 1px var(--border2), var(--shadow-sm);
+  background:#fff;
+}
+.pdf-lbl{
+  font-size:10px;color:var(--text3);
+  background:var(--surface);border:1px solid var(--border);
+  padding:3px 10px;border-radius:99px;
+}
+.pdf-more{
+  padding:18px;text-align:center;
+  font-size:12px;color:var(--text3);
+  display:flex;align-items:center;gap:10px;justify-content:center;
+}
+
+/* ─── IMAGE ─── */
+.img-view{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100%;padding:24px;
+}
+.img-view img{
+  max-width:100%;max-height:calc(100dvh - 180px);
+  object-fit:contain;border-radius:10px;
+  box-shadow:0 0 0 1px var(--border2),var(--shadow);
+  transition:transform var(--transition);
+}
+
+/* ─── HTML FRAME ─── */
+.html-frame{width:100%;height:100%;border:none;background:#fff}
+
+/* ─── TEXT ─── */
+.text-view{padding:28px 36px;max-width:860px;margin:0 auto;min-height:100%}
+.text-view.wide{max-width:100%;padding:20px 20px}
+.text-pre{
+  font-family:'JetBrains Mono',monospace;font-size:13px;
+  line-height:1.78;color:var(--text);
+  white-space:pre-wrap;word-break:break-word;
+}
+.text-pre.nowrap{white-space:pre;overflow-x:auto}
+
+/* ─── MARKDOWN ─── */
+.md-body{color:var(--text2);font-size:15px;line-height:1.85}
+.md-body h1{font-size:28px;font-weight:800;letter-spacing:-0.5px;color:var(--text);margin:0 0 18px;line-height:1.25}
+.md-body h2{font-size:20px;font-weight:700;color:var(--text);margin:32px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.md-body h3{font-size:16px;font-weight:700;color:var(--text);margin:22px 0 8px}
+.md-body h4{font-size:14px;font-weight:600;color:var(--text);margin:18px 0 6px}
+.md-body p{margin:0 0 14px}
+.md-body a{color:var(--accent);text-decoration:none}
+.md-body a:hover{text-decoration:underline}
+.md-body strong{color:var(--text);font-weight:700}
+.md-body em{font-style:italic}
+.md-body code{font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--surface3);padding:2px 6px;border-radius:5px;color:var(--cyan)}
+.md-body pre{background:var(--surface3);border:1px solid var(--border);border-radius:10px;padding:16px;overflow-x:auto;margin:14px 0}
+.md-body pre code{background:none;padding:0;color:var(--text);font-size:13px}
+.md-body blockquote{border-left:3px solid var(--accent);padding:10px 18px;margin:14px 0;background:var(--accent-bg);border-radius:0 10px 10px 0}
+.md-body blockquote p{color:var(--text2);margin:0}
+.md-body ul,.md-body ol{padding-left:22px;margin:0 0 14px}
+.md-body li{margin:5px 0}
+.md-body table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px}
+.md-body th{background:var(--surface3);padding:9px 12px;text-align:left;font-weight:700;font-size:11px;color:var(--text2);letter-spacing:0.3px;border:1px solid var(--border)}
+.md-body td{padding:8px 12px;border:1px solid var(--border);color:var(--text2)}
+.md-body tr:hover td{background:var(--surface2)}
+.md-body img{max-width:100%;border-radius:8px;margin:10px 0}
+.md-body hr{border:none;border-top:1px solid var(--border);margin:24px 0}
+
+/* ─── CSV ─── */
+.csv-outer{padding:16px;overflow-x:auto;min-height:100%}
+.csv-tbl{border-collapse:collapse;font-size:12px;min-width:100%}
+.csv-tbl th{
+  background:var(--surface3);padding:9px 14px;text-align:left;
+  font-size:10px;font-weight:700;letter-spacing:0.4px;color:var(--text2);
+  border:1px solid var(--border);position:sticky;top:0;white-space:nowrap;
+}
+.csv-tbl td{padding:7px 14px;border:1px solid var(--border);color:var(--text2);white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:12px}
+.csv-tbl tr:hover td{background:var(--surface2)}
+.csv-tbl tr:nth-child(even) td{background:rgba(128,128,128,0.02)}
+.csv-meta{margin-top:12px;font-size:11px;color:var(--text3)}
+
+/* ─── JSON ─── */
+.json-view{
+  padding:20px;
+  font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.72;
+  white-space:pre-wrap;word-break:break-word;color:var(--text);min-height:100%;
+}
+.jk{color:var(--accent)}.js{color:var(--green)}.jn{color:var(--amber)}.jb{color:var(--cyan)}.jnu{color:var(--text3);font-style:italic}
+
+/* ─── MEDIA ─── */
+.media-center{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100%;padding:32px 20px;gap:20px;
+}
+.media-center video{
+  max-width:100%;max-height:calc(100dvh - 200px);
+  border-radius:14px;box-shadow:0 0 0 1px var(--border2),var(--shadow);
+}
+.audio-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:20px;padding:36px 40px;text-align:center;
+  width:100%;max-width:440px;
+  box-shadow:var(--shadow-sm);
+}
+.audio-ico{font-size:52px;margin-bottom:16px}
+.audio-name{font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px;word-break:break-all}
+.audio-sz{font-size:12px;color:var(--text3);margin-bottom:20px}
+.audio-card audio{width:100%;accent-color:var(--accent)}
+
+/* unsupported */
+.unsup{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100%;text-align:center;padding:40px 20px;gap:12px;
+}
+.unsup-ico{font-size:52px;opacity:0.25}
+.unsup-h{font-size:16px;font-weight:700;color:var(--text)}
+.unsup-p{font-size:13px;color:var(--text2);max-width:340px;line-height:1.7}
+.dl-btn{
+  margin-top:8px;
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--accent);color:#fff;border:none;border-radius:10px;
+  padding:11px 24px;font-size:13px;font-weight:700;cursor:pointer;
+  transition:all var(--transition);box-shadow:0 2px 10px rgba(108,99,255,0.35);
+}
+.dl-btn:hover{background:var(--accent-h);transform:translateY(-1px)}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   BOTTOM NAV — mobile only
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.bottom-nav{
+  display:none;
+  position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:var(--surface);border-top:1px solid var(--border);
+  padding-bottom:env(safe-area-inset-bottom,0);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+.bnav{display:flex;justify-content:space-around}
+.bnav-tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  gap:3px;padding:8px 4px;border:none;background:none;
+  color:var(--text3);cursor:pointer;font-family:inherit;
+  transition:color var(--transition);
+}
+.bnav-tab span:first-child{font-size:20px}
+.bnav-tab .bnav-lbl{font-size:9px;font-weight:700;letter-spacing:0.4px}
+.bnav-tab.act{color:var(--accent)}
+
+/* backdrop */
+.backdrop{
+  display:none;position:fixed;inset:0;z-index:150;
+  background:var(--overlay);opacity:0;
+  transition:opacity 0.3s ease;
+}
+.backdrop.on{opacity:1}
+
+/* toast */
+.toast{
+  position:fixed;
+  bottom:calc(20px + env(safe-area-inset-bottom,0));
+  left:50%;transform:translateX(-50%) translateY(20px);
+  min-width:180px;max-width:340px;width:max-content;
+  background:var(--surface3);border:1px solid var(--border2);
+  border-radius:12px;padding:11px 18px;
+  font-size:13px;font-weight:500;color:var(--text);
+  z-index:900;opacity:0;
+  transition:opacity 0.25s,transform 0.25s;
+  pointer-events:none;
+  display:flex;align-items:center;gap:9px;
+  box-shadow:var(--shadow);text-align:center;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.t-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   RESPONSIVE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@media(max-width:768px){
+  .bottom-nav{display:block}
+  .shell{height:calc(100dvh - 56px - 58px - env(safe-area-inset-bottom,0px))}
+  .sidebar{
+    position:fixed;
+    left:0;
+    top:56px;
+    bottom:calc(58px + env(safe-area-inset-bottom,0px));
+    z-index:300;
+    width:min(290px,88vw);
+    transform:translateX(-105%);
+    box-shadow:4px 0 20px rgba(0,0,0,0.3);
+  }
+  .sidebar.open{transform:translateX(0)}
+  .backdrop{display:block}
+  .viewer{width:100%}
+  .hdr-btn.menu-btn{display:flex}
+  .privacy-badge .priv-txt{display:none}
+  .hdr-open-label .open-txt{display:none}
+  .hdr-open-label{padding:7px 10px}
+  .vb-name{max-width:130px}
+  .format-grid{grid-template-columns:1fr 1fr}
+  .welcome-h{font-size:21px}
+  .pdf-wrap{padding:12px 8px;gap:10px}
+  .text-view{padding:16px}
+  .tb-btn .tb-txt{display:none}
+  .tb-btn{padding:7px 9px}
+  .logo-pill{display:none}
+  .audio-card{padding:28px 24px}
+}
+@media(min-width:769px){
+  .sidebar{transform:none!important}
+  .backdrop{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:0.01ms!important;transition-duration:0.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ INSTALL FLIP BANNER ══ -->
+<div id="install-wrap">
+  <div class="install-card">
+    <div class="install-main">
+      <div class="install-icon">📂</div>
+      <div class="install-copy">
+        <div class="install-title">Install FileVault</div>
+        <div class="install-sub">Works offline · Zero data collected · Free</div>
+      </div>
+      <div class="install-btns">
+        <button id="btn-install">Install</button>
+        <button id="btn-dismiss">✕</button>
+      </div>
+    </div>
+    <div class="install-ios" id="ios-hint">
+      <span class="ios-arrow">📤</span>
+      <span>Tap <strong>Share</strong> → <strong>Add to Home Screen</strong> to install FileVault</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HEADER ══ -->
+<header class="header">
+  <button class="hdr-btn menu-btn" id="menu-btn" onclick="toggleSidebar()" aria-label="Toggle files">☰</button>
+  <a class="logo" href="/">
+    <div class="logo-mark">📂</div>
+    <span class="logo-name">FileVault</span>
+    <span class="logo-pill">LOCAL</span>
+  </a>
+  <div class="hdr-space"></div>
+  <div class="hdr-actions">
+    <div class="privacy-badge"><span class="privacy-dot"></span><span class="priv-txt">100% Offline</span></div>
+    <button class="hdr-btn" id="theme-btn" onclick="toggleTheme()" aria-label="Toggle theme" title="Toggle light/dark">🌙</button>
+    <label class="hdr-open-label" aria-label="Open files">
+      <span>📁</span><span class="open-txt">Open file</span>
+      <input type="file" id="hdr-file" multiple class="visually-hidden" onchange="handleFiles(this.files)">
+    </label>
+  </div>
+</header>
+
+<!-- ══ BACKDROP ══ -->
+<div class="backdrop" id="backdrop" onclick="closeSidebar()"></div>
+
+<!-- ══ SHELL ══ -->
+<div class="shell">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-drop-area">
+      <div class="drop-zone" id="dz">
+        <input type="file" id="dz-input" multiple onchange="handleFiles(this.files)" aria-label="Open files">
+        <span class="dz-icon">⬆️</span>
+        <div class="dz-h">Drop files here</div>
+        <div class="dz-p">or tap to browse your device</div>
+        <div class="dz-tags">
+          <span class="dz-tag tag-pdf">PDF</span>
+          <span class="dz-tag tag-img">JPG PNG GIF</span>
+          <span class="dz-tag tag-web">HTML</span>
+          <span class="dz-tag tag-txt">TXT MD</span>
+          <span class="dz-tag tag-vid">VIDEO</span>
+          <span class="dz-tag tag-csv">CSV</span>
+          <span class="dz-tag tag-csv">JSON</span>
+          <span class="dz-tag tag-txt">CODE</span>
+        </div>
+      </div>
+    </div>
+    <div class="sb-search">
+      <span class="sb-search-ico">🔍</span>
+      <input type="text" placeholder="Search files…" id="sb-search" oninput="filterFiles(this.value)" aria-label="Search files">
+    </div>
+    <div class="file-list" id="file-list">
+      <div class="file-empty">
+        <span class="file-empty-ico">🗂️</span>
+        No files open yet.<br>Drop a file above to start.
+      </div>
+    </div>
+    <div class="sb-foot">
+      <div class="sb-stats">
+        <span class="sb-stat-l">Files open</span>
+        <span class="sb-stat-r" id="st-count">0</span>
+      </div>
+      <div class="sb-stats">
+        <span class="sb-stat-l">Total size</span>
+        <span class="sb-stat-r" id="st-size">—</span>
+      </div>
+      <div class="sb-bar"><div class="sb-bar-fill" id="sb-fill" style="width:0%"></div></div>
+    </div>
+  </aside>
+
+  <!-- ── VIEWER ── -->
+  <main class="viewer" id="viewer">
+
+    <!-- toolbar -->
+    <div class="viewer-bar" id="vbar" style="display:none">
+      <div class="vb-file">
+        <span class="vb-name" id="vb-name"></span>
+        <span class="vb-ext" id="vb-ext"></span>
+      </div>
+      <div class="vb-gap"></div>
+
+      <!-- PDF controls -->
+      <div class="pdf-pg" id="pdf-pg" style="display:none">
+        <button class="pg-btn" id="pg-prev" onclick="pdfNav(-1)" aria-label="Previous page">‹</button>
+        <input class="pg-inp" id="pg-inp" type="number" min="1" value="1" aria-label="Page number" onchange="pdfGoto(+this.value)">
+        <span class="pg-of">/ <span id="pg-total">1</span></span>
+        <button class="pg-btn" id="pg-next" onclick="pdfNav(1)" aria-label="Next page">›</button>
+      </div>
+
+      <!-- Zoom -->
+      <div class="zoom-row" id="zoom-row" style="display:none">
+        <button class="zm-btn" onclick="doZoom(-0.25)" aria-label="Zoom out">−</button>
+        <span class="zm-val" id="zm-val">100%</span>
+        <button class="zm-btn" onclick="doZoom(0.25)" aria-label="Zoom in">+</button>
+      </div>
+
+      <!-- Wrap -->
+      <button class="tb-btn" id="wrap-btn" onclick="toggleWrap()" style="display:none" title="Word wrap">
+        ↩ <span class="tb-txt">Wrap</span>
+      </button>
+      <!-- Copy -->
+      <button class="tb-btn" id="copy-btn" onclick="copyContent()" style="display:none" title="Copy text">
+        📋 <span class="tb-txt">Copy</span>
+      </button>
+      <!-- Save -->
+      <button class="tb-btn" onclick="saveFile()" title="Save / Download">
+        💾 <span class="tb-txt">Save</span>
+      </button>
+    </div>
+
+    <!-- content -->
+    <div class="viewer-body" id="vbody">
+      <div class="welcome" id="welcome">
+        <div class="welcome-emo">📂</div>
+        <h1 class="welcome-h">Open any file, instantly</h1>
+        <p class="welcome-p">FileVault runs entirely on your device.<br>No internet needed. No accounts. Nothing is ever uploaded.</p>
+        <div class="format-grid">
+          <div class="fmt-card"><span class="fmt-ico">📄</span><div><div class="fmt-h">Documents</div><div class="fmt-p">PDF · TXT · Markdown</div></div></div>
+          <div class="fmt-card"><span class="fmt-ico">🖼️</span><div><div class="fmt-h">Images</div><div class="fmt-p">JPG · PNG · GIF · SVG</div></div></div>
+          <div class="fmt-card"><span class="fmt-ico">🌐</span><div><div class="fmt-h">Web</div><div class="fmt-p">HTML · HTM</div></div></div>
+          <div class="fmt-card"><span class="fmt-ico">🎬</span><div><div class="fmt-h">Video & Audio</div><div class="fmt-p">MP4 · MP3 · WAV</div></div></div>
+          <div class="fmt-card"><span class="fmt-ico">📊</span><div><div class="fmt-h">Data</div><div class="fmt-p">CSV · JSON · XML</div></div></div>
+          <div class="fmt-card"><span class="fmt-ico">⚙️</span><div><div class="fmt-h">Code</div><div class="fmt-p">JS · PY · Java · more</div></div></div>
+        </div>
+        <label class="open-btn">
+          📁 Open a file
+          <input type="file" multiple class="visually-hidden" onchange="handleFiles(this.files)">
+        </label>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ══ BOTTOM NAV ══ -->
+<nav class="bottom-nav">
+  <div class="bnav">
+    <button class="bnav-tab" id="bnav-files" onclick="mobileSide()" aria-label="Files">
+      <span>🗂️</span><span class="bnav-lbl">Files</span>
+    </button>
+    <button class="bnav-tab act" id="bnav-reader" onclick="mobileReader()" aria-label="Reader">
+      <span>📖</span><span class="bnav-lbl">Reader</span>
+    </button>
+    <button class="bnav-tab" onclick="document.getElementById('hdr-file').click()" aria-label="Open file">
+      <span>➕</span><span class="bnav-lbl">Open</span>
+    </button>
+    <button class="bnav-tab" onclick="saveFile()" aria-label="Save">
+      <span>💾</span><span class="bnav-lbl">Save</span>
+    </button>
+    <button class="bnav-tab" onclick="toggleTheme()" aria-label="Toggle theme">
+      <span id="bnav-theme">🌙</span><span class="bnav-lbl">Theme</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast"><span class="t-dot"></span><span id="toast-msg"></span></div>
+
+<!-- PDF.JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+/* ════════════════════════════════════════
+   STATE
+════════════════════════════════════════ */
+let FILES = [];
+let ACTIVE = -1;
+let PDF = null;
+let PDF_RENDERED = 0;
+let PDF_TOTAL = 0;
+let PDF_BUSY = false;
+let ZOOM = 1;
+let WRAP = true;
+let DARK = true;
+let DEFERRED = null;
+let CUR_TEXT = '';
+const BATCH = 3;
+
+/* PDF.js */
+if (typeof pdfjsLib !== 'undefined') {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+/* ════════════════════════════════════════
+   THEME
+════════════════════════════════════════ */
+function initTheme() {
+  const saved = localStorage.getItem('fv-theme');
+  DARK = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme:dark)').matches;
+  applyTheme();
+}
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', DARK ? 'dark' : 'light');
+  const icon = DARK ? '☀️' : '🌙';
+  document.getElementById('theme-btn').textContent = icon;
+  document.getElementById('bnav-theme').textContent = icon;
+  const mc = document.getElementById('meta-theme');
+  if (mc) mc.content = DARK ? '#6c63ff' : '#5B52F0';
+}
+function toggleTheme() {
+  DARK = !DARK;
+  localStorage.setItem('fv-theme', DARK ? 'dark' : 'light');
+  applyTheme();
+  toast(DARK ? '🌙 Dark mode' : '☀️ Light mode');
+}
+initTheme();
+
+/* ════════════════════════════════════════
+   PWA / INSTALL BANNER
+════════════════════════════════════════ */
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  DEFERRED = e;
+  if (!sessionStorage.getItem('fv-install-dismissed')) {
+    setTimeout(showBanner, 1500);
+  }
+});
+window.addEventListener('appinstalled', () => {
+  hideBanner();
+  toast('✅ App installed!');
+});
+
+function showBanner() {
+  document.getElementById('install-wrap').classList.add('visible');
+}
+function hideBanner() {
+  document.getElementById('install-wrap').classList.remove('visible');
+  sessionStorage.setItem('fv-install-dismissed', '1');
+}
+
+document.getElementById('btn-install').addEventListener('click', async () => {
+  if (!DEFERRED) return;
+  DEFERRED.prompt();
+  const { outcome } = await DEFERRED.userChoice;
+  DEFERRED = null;
+  hideBanner();
+  if (outcome === 'accepted') toast('✅ App installed!');
+});
+document.getElementById('btn-dismiss').addEventListener('click', hideBanner);
+
+/* iOS */
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+const isSt  = window.navigator.standalone;
+if (isIOS && !isSt && !sessionStorage.getItem('fv-install-dismissed')) {
+  document.getElementById('ios-hint').style.display = 'flex';
+  document.getElementById('btn-install').style.display = 'none';
+  setTimeout(showBanner, 1800);
+}
+
+/* Service Worker */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () =>
+    navigator.serviceWorker.register('/sw.js')
+      .catch(e => console.warn('SW:', e))
+  );
+}
+
+/* ════════════════════════════════════════
+   MOBILE NAV
+════════════════════════════════════════ */
+const isMob = () => window.innerWidth <= 768;
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.contains('open') ? closeSidebar() : openSidebar();
+}
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('backdrop').classList.add('on');
+  document.getElementById('bnav-files').classList.add('act');
+  document.getElementById('bnav-reader').classList.remove('act');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('backdrop').classList.remove('on');
+  document.getElementById('bnav-files').classList.remove('act');
+  document.getElementById('bnav-reader').classList.add('act');
+}
+function mobileSide()   { openSidebar(); }
+function mobileReader() { closeSidebar(); }
+
+/* ════════════════════════════════════════
+   FILE HANDLING
+════════════════════════════════════════ */
+function handleFiles(list) {
+  if (!list || !list.length) return;
+  let added = 0;
+  Array.from(list).forEach(f => {
+    if (!FILES.find(x => x.name === f.name && x.size === f.size)) {
+      FILES.push(f); added++;
+    }
+  });
+  renderSidebar();
+  updateStats();
+  if (added > 0) {
+    openFile(FILES.length - added);
+    toast(`📂 ${added} file${added > 1 ? 's' : ''} opened`);
+    if (isMob()) closeSidebar();
+  }
+}
+
+function removeFile(i, e) {
+  if (e) { e.stopPropagation(); }
+  FILES.splice(i, 1);
+  if (i === ACTIVE || !FILES.length) { ACTIVE = -1; PDF = null; showWelcome(); }
+  else if (ACTIVE > i) ACTIVE--;
+  renderSidebar(); updateStats();
+}
+
+function filterFiles(q) {
+  document.querySelectorAll('.file-item').forEach(el => {
+    el.style.display = (el.dataset.name||'').toLowerCase().includes(q.toLowerCase()) ? '' : 'none';
+  });
+}
+
+/* ════════════════════════════════════════
+   SIDEBAR RENDER
+════════════════════════════════════════ */
+function renderSidebar() {
+  const el = document.getElementById('file-list');
+  if (!FILES.length) {
+    el.innerHTML = '<div class="file-empty"><span class="file-empty-ico">🗂️</span>No files open yet.<br>Drop a file above to start.</div>';
+    return;
+  }
+  el.innerHTML = FILES.map((f, i) => `
+    <div class="file-item ${i === ACTIVE ? 'active' : ''}"
+         onclick="openFile(${i})" data-name="${esc(f.name)}">
+      <div class="fi-ico">${emoji(f.name)}</div>
+      <div class="fi-meta">
+        <div class="fi-name" title="${esc(f.name)}">${esc(f.name)}</div>
+        <div class="fi-info">${fmtSz(f.size)} · ${ext(f.name).toUpperCase()}</div>
+      </div>
+      <button class="fi-del" onclick="removeFile(${i},event)" aria-label="Remove">✕</button>
+    </div>`).join('');
+}
+
+function updateStats() {
+  const n = FILES.length;
+  const total = FILES.reduce((a, f) => a + f.size, 0);
+  document.getElementById('st-count').textContent = n;
+  document.getElementById('st-size').textContent = n ? fmtSz(total) : '—';
+  document.getElementById('sb-fill').style.width = Math.min(100, total / (100 * 1024 * 1024) * 100) + '%';
+}
+
+/* ════════════════════════════════════════
+   OPEN FILE
+════════════════════════════════════════ */
+function openFile(idx) {
+  ACTIVE = idx;
+  PDF = null; PDF_RENDERED = 0; PDF_TOTAL = 0;
+  ZOOM = 1; setZoomLabel();
+  renderSidebar();
+
+  const f = FILES[idx];
+  const e = ext(f.name);
+  const vbody = document.getElementById('vbody');
+  const vbar  = document.getElementById('vbar');
+
+  vbar.style.display = 'flex';
+  document.getElementById('vb-name').textContent = f.name;
+
+  /* ext badge */
+  const eb = document.getElementById('vb-ext');
+  eb.textContent = e.toUpperCase();
+  eb.setAttribute('style', extBadgeStyle(e));
+
+  /* toggle controls */
+  vis('pdf-pg',   e === 'pdf');
+  vis('zoom-row', e === 'pdf' || isImg(e));
+  vis('wrap-btn', isTextLike(e));
+  vis('copy-btn', isTextLike(e));
+
+  /* DISPATCH */
+  if (e === 'pdf')                 loadPDF(f, vbody);
+  else if (isImg(e))               loadImg(f, vbody);
+  else if (e==='html'||e==='htm') loadHTML(f, vbody);
+  else if (e==='md'||e==='markdown') loadMD(f, vbody);
+  else if (e==='csv')             loadCSV(f, vbody);
+  else if (e==='json')            loadJSON(f, vbody);
+  else if (isVid(e))              loadVideo(f, vbody);
+  else if (isAud(e))              loadAudio(f, vbody);
+  else if (isCode(e))             loadText(f, vbody);
+  else                            loadUnsup(f, vbody, e);
+}
+
+function showWelcome() {
+  document.getElementById('vbar').style.display = 'none';
+  const w = document.getElementById('welcome');
+  document.getElementById('vbody').innerHTML = w ? w.outerHTML : '<div class="welcome"><div class="welcome-emo">📂</div><h1 class="welcome-h">Open a file</h1></div>';
+}
+
+/* ════════════════════════════════════════
+   PDF — CONTINUOUS SCROLL
+════════════════════════════════════════ */
+async function loadPDF(file, container) {
+  container.innerHTML = '<div class="loading-view"><div class="spin"></div><p class="loading-txt">Loading PDF…</p></div>';
+  const url = URL.createObjectURL(file);
+  try {
+    PDF = await pdfjsLib.getDocument({ url, cMapPacked: true }).promise;
+    PDF_TOTAL = PDF.numPages;
+    PDF_RENDERED = 0;
+    document.getElementById('pg-total').textContent = PDF_TOTAL;
+    document.getElementById('pg-inp').max = PDF_TOTAL;
+    document.getElementById('pg-inp').value = 1;
+    updatePgBtns(1);
+
+    container.innerHTML = '<div class="pdf-wrap" id="pdf-wrap"></div>';
+    await renderPDFBatch();
+
+    /* infinite scroll listener */
+    container.removeEventListener('scroll', onPDFScroll);
+    container.addEventListener('scroll', onPDFScroll, { passive: true });
+  } catch (err) {
+    container.innerHTML = `<div class="unsup"><div class="unsup-ico">⚠️</div><h3 class="unsup-h">Can't open PDF</h3><p class="unsup-p">${esc(err.message)}</p></div>`;
+  }
+}
+
+async function renderPDFBatch() {
+  if (!PDF || PDF_BUSY) return;
+  if (PDF_RENDERED >= PDF_TOTAL) return;
+  PDF_BUSY = true;
+  const wrap = document.getElementById('pdf-wrap');
+  if (!wrap) { PDF_BUSY = false; return; }
+
+  const end = Math.min(PDF_RENDERED + BATCH, PDF_TOTAL);
+  for (let p = PDF_RENDERED + 1; p <= end; p++) {
+    const page = await PDF.getPage(p);
+    const scale = getPDFScale(page);
+    const vp = page.getViewport({ scale });
+    const canvas = Object.assign(document.createElement('canvas'), {
+      width: vp.width, height: vp.height,
+      className: 'pdf-canvas'
+    });
+    await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+
+    const lbl = Object.assign(document.createElement('div'), {
+      className: 'pdf-lbl',
+      textContent: `Page ${p} of ${PDF_TOTAL}`
+    });
+    const block = Object.assign(document.createElement('div'), {
+      className: 'pdf-page', id: `pp${p}`
+    });
+    block.append(canvas, lbl);
+    wrap.appendChild(block);
+  }
+  PDF_RENDERED = end;
+  PDF_BUSY = false;
+
+  /* sentinel */
+  const old = document.getElementById('pdf-sentinel');
+  if (old) old.remove();
+  if (PDF_RENDERED < PDF_TOTAL) {
+    const s = Object.assign(document.createElement('div'), {
+      id: 'pdf-sentinel', className: 'pdf-more',
+      innerHTML: '<div class="spin" style="width:20px;height:20px;border-width:2px"></div><span>Loading more pages…</span>'
+    });
+    wrap.appendChild(s);
+  }
+}
+
+function onPDFScroll(e) {
+  const container = e.target;
+  const sentinel  = document.getElementById('pdf-sentinel');
+
+  /* lazy load */
+  if (sentinel) {
+    const sRect = sentinel.getBoundingClientRect();
+    const cRect = container.getBoundingClientRect();
+    if (sRect.top < cRect.bottom + 500) renderPDFBatch();
+  }
+
+  /* page indicator */
+  const cRect = container.getBoundingClientRect();
+  const mid   = cRect.top + cRect.height / 2;
+  document.querySelectorAll('.pdf-page').forEach((b, i) => {
+    const r = b.getBoundingClientRect();
+    if (r.top <= mid && r.bottom >= mid) {
+      const p = i + 1;
+      document.getElementById('pg-inp').value = p;
+      updatePgBtns(p);
+    }
+  });
+}
+
+function pdfNav(dir) {
+  pdfGoto((+document.getElementById('pg-inp').value || 1) + dir);
+}
+async function pdfGoto(n) {
+  n = Math.max(1, Math.min(n, PDF_TOTAL));
+  document.getElementById('pg-inp').value = n;
+  updatePgBtns(n);
+  /* render up to n if needed */
+  while (PDF_RENDERED < n) { await renderPDFBatch(); await sleep(30); }
+  const block = document.getElementById('pp' + n);
+  if (block) block.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function updatePgBtns(p) {
+  document.getElementById('pg-prev').disabled = p <= 1;
+  document.getElementById('pg-next').disabled = p >= PDF_TOTAL;
+}
+function getPDFScale(page) {
+  const vp0 = page.getViewport({ scale: 1 });
+  const w   = (document.getElementById('vbody').clientWidth || 600) - 40;
+  return Math.max(0.3, Math.min((w / vp0.width) * ZOOM, 3));
+}
+async function redrawPDF() {
+  if (!PDF) return;
+  document.querySelectorAll('.pdf-canvas').forEach(async (canvas, i) => {
+    const p = i + 1;
+    const page = await PDF.getPage(p);
+    const vp = page.getViewport({ scale: getPDFScale(page) });
+    canvas.width = vp.width; canvas.height = vp.height;
+    page.render({ canvasContext: canvas.getContext('2d'), viewport: vp });
+  });
+}
+
+/* ════════════════════════════════════════
+   LOADERS
+════════════════════════════════════════ */
+function loadImg(file, container) {
+  const url = URL.createObjectURL(file);
+  container.innerHTML = `<div class="img-view"><img src="${url}" alt="${esc(file.name)}" id="vi-img"></div>`;
+}
+
+function loadHTML(file, container) {
+  const url = URL.createObjectURL(file);
+  container.innerHTML = `<iframe class="html-frame" src="${url}" sandbox="allow-scripts allow-same-origin allow-forms" title="${esc(file.name)}"></iframe>`;
+}
+
+function loadMD(file, container) {
+  readText(file, text => {
+    CUR_TEXT = text;
+    container.innerHTML = `<div class="text-view"><div class="md-body">${md(text)}</div></div>`;
+  });
+}
+
+function loadCSV(file, container) {
+  readText(file, text => {
+    CUR_TEXT = text;
+    const rows = parseCSV(text);
+    if (!rows.length) { container.innerHTML = unsup('📊','Empty CSV','No data found.'); return; }
+    const [hd, ...data] = rows;
+    let html = `<div class="csv-outer"><table class="csv-tbl"><thead><tr>${hd.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>`;
+    html += data.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+    html += `</tbody></table><div class="csv-meta">${data.length} rows · ${hd.length} columns</div></div>`;
+    container.innerHTML = html;
+  });
+}
+
+function loadJSON(file, container) {
+  readText(file, text => {
+    CUR_TEXT = text;
+    let hl;
+    try { hl = hlJSON(JSON.stringify(JSON.parse(text), null, 2)); }
+    catch { hl = esc(text); }
+    container.innerHTML = `<div class="json-view">${hl}</div>`;
+  });
+}
+
+function loadText(file, container) {
+  readText(file, text => {
+    CUR_TEXT = text;
+    container.innerHTML = `<div class="text-view wide"><pre class="text-pre${WRAP?'':' nowrap'}" id="vi-pre">${esc(text)}</pre></div>`;
+  });
+}
+
+function loadVideo(file, container) {
+  const url = URL.createObjectURL(file);
+  container.innerHTML = `<div class="media-center"><video controls playsinline src="${url}"></video></div>`;
+}
+
+function loadAudio(file, container) {
+  const url = URL.createObjectURL(file);
+  container.innerHTML = `<div class="media-center"><div class="audio-card"><div class="audio-ico">🎵</div><div class="audio-name">${esc(file.name)}</div><div class="audio-sz">${fmtSz(file.size)}</div><audio controls src="${url}"></audio></div></div>`;
+}
+
+function loadUnsup(file, container, e) {
+  container.innerHTML = `<div class="unsup">
+    <div class="unsup-ico">📎</div>
+    <div class="unsup-h">No preview for .${esc(e)} files</div>
+    <div class="unsup-p">This format can't be previewed, but you can download the file.</div>
+    <button class="dl-btn" onclick="saveFile()">💾 Download file</button>
+  </div>`;
+}
+
+/* ════════════════════════════════════════
+   ZOOM / WRAP / COPY / SAVE
+════════════════════════════════════════ */
+function doZoom(delta) {
+  ZOOM = Math.max(0.25, Math.min(4, ZOOM + delta));
+  setZoomLabel();
+  const e = ext(FILES[ACTIVE]?.name || '');
+  if (e === 'pdf') redrawPDF();
+  else {
+    const img = document.getElementById('vi-img');
+    if (img) img.style.transform = `scale(${ZOOM})`;
+  }
+}
+function setZoomLabel() {
+  document.getElementById('zm-val').textContent = Math.round(ZOOM * 100) + '%';
+}
+
+function toggleWrap() {
+  WRAP = !WRAP;
+  document.getElementById('wrap-btn').classList.toggle('on', WRAP);
+  const pre = document.getElementById('vi-pre');
+  if (pre) pre.className = 'text-pre' + (WRAP ? '' : ' nowrap');
+}
+
+function copyContent() {
+  if (!CUR_TEXT) { toast('Nothing to copy'); return; }
+  navigator.clipboard.writeText(CUR_TEXT)
+    .then(() => toast('📋 Copied!'))
+    .catch(() => toast('Copy failed'));
+}
+
+function saveFile() {
+  if (ACTIVE < 0 || !FILES[ACTIVE]) { toast('No file open'); return; }
+  const f = FILES[ACTIVE];
+  const url = URL.createObjectURL(f);
+  Object.assign(document.createElement('a'), { href: url, download: f.name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  toast(`💾 Saving "${f.name}"`);
+}
+
+/* ════════════════════════════════════════
+   DRAG & DROP
+════════════════════════════════════════ */
+const DZ = document.getElementById('dz');
+document.addEventListener('dragover',  e => { e.preventDefault(); DZ.classList.add('dragover'); });
+document.addEventListener('dragleave', e => { if (!DZ.contains(e.relatedTarget)) DZ.classList.remove('dragover'); });
+document.addEventListener('drop', e => {
+  e.preventDefault();
+  DZ.classList.remove('dragover');
+  if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+});
+
+/* ════════════════════════════════════════
+   KEYBOARD
+════════════════════════════════════════ */
+document.addEventListener('keydown', e => {
+  if (['INPUT','TEXTAREA'].includes(e.target.tagName)) return;
+  const ctrl = e.ctrlKey || e.metaKey;
+  if (ctrl && (e.key === '=' || e.key === '+')) { e.preventDefault(); doZoom(0.25); }
+  if (ctrl && e.key === '-') { e.preventDefault(); doZoom(-0.25); }
+  if (ctrl && e.key === 's') { e.preventDefault(); saveFile(); }
+  if (e.key === 'ArrowRight' && PDF) pdfNav(1);
+  if (e.key === 'ArrowLeft'  && PDF) pdfNav(-1);
+  if (e.key === 'Tab' && FILES.length > 1) {
+    e.preventDefault();
+    openFile((ACTIVE + (e.shiftKey ? -1 : 1) + FILES.length) % FILES.length);
+  }
+});
+
+/* ════════════════════════════════════════
+   TOAST
+════════════════════════════════════════ */
+let toastT;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+/* ════════════════════════════════════════
+   HELPERS
+════════════════════════════════════════ */
+const ext    = n => (n||'').split('.').pop().toLowerCase();
+const esc    = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmtSz  = b => b < 1024 ? b+' B' : b < 1048576 ? (b/1024).toFixed(1)+' KB' : (b/1048576).toFixed(2)+' MB';
+const sleep  = ms => new Promise(r => setTimeout(r, ms));
+const vis    = (id, show) => { const el=document.getElementById(id); if(el) el.style.display=show?'flex':'none'; };
+const readText = (file, cb) => { const r=new FileReader(); r.onload=e=>cb(e.target.result); r.readAsText(file); };
+const isImg  = e => ['jpg','jpeg','png','gif','webp','svg','bmp','ico','avif'].includes(e);
+const isVid  = e => ['mp4','webm','mov','avi','mkv','ogv','m4v'].includes(e);
+const isAud  = e => ['mp3','wav','ogg','flac','aac','m4a','opus'].includes(e);
+const isCode = e => ['txt','js','ts','jsx','tsx','py','java','c','cpp','h','css','scss','xml','yaml','yml','rb','go','rs','php','sh','sql','ini','toml','swift','kt','dart','vue','log','conf','md','markdown'].includes(e);
+const isTextLike = e => isCode(e) || ['json','csv'].includes(e);
+
+function emoji(name) {
+  const e = ext(name);
+  const m = {pdf:'📄',jpg:'🖼️',jpeg:'🖼️',png:'🖼️',gif:'🎞️',webp:'🖼️',svg:'🎨',bmp:'🖼️',ico:'🖼️',
+    html:'🌐',htm:'🌐',md:'📝',markdown:'📝',txt:'📋',
+    mp4:'🎬',webm:'🎬',mov:'🎬',avi:'🎬',mkv:'🎬',
+    mp3:'🎵',wav:'🎵',ogg:'🎵',flac:'🎵',aac:'🎵',m4a:'🎵',
+    csv:'📊',json:'⚙️',xml:'📋',yaml:'⚙️',yml:'⚙️',
+    js:'🟨',ts:'🔷',py:'🐍',java:'☕',cpp:'⚙️',c:'⚙️',
+    css:'🎨',scss:'🎨',php:'🐘',rb:'💎',go:'🔵',rs:'🦀',
+    zip:'📦',rar:'📦',tar:'📦'};
+  return m[e] || '📎';
+}
+
+function extBadgeStyle(e) {
+  const cols = {
+    pdf:'color:#fb7a5c;border-color:rgba(251,122,92,0.32);background:rgba(251,122,92,0.09)',
+    jpg:'color:#22d3ee;border-color:rgba(34,211,238,0.3);background:rgba(34,211,238,0.08)',
+    jpeg:'color:#22d3ee;border-color:rgba(34,211,238,0.3);background:rgba(34,211,238,0.08)',
+    png:'color:#22d3ee;border-color:rgba(34,211,238,0.3);background:rgba(34,211,238,0.08)',
+    gif:'color:#22d3ee;border-color:rgba(34,211,238,0.3);background:rgba(34,211,238,0.08)',
+    webp:'color:#22d3ee;border-color:rgba(34,211,238,0.3);background:rgba(34,211,238,0.08)',
+    svg:'color:#22d3ee;border-color:rgba(34,211,238,0.3);background:rgba(34,211,238,0.08)',
+    html:'color:#f59e0b;border-color:rgba(245,158,11,0.3);background:rgba(245,158,11,0.08)',
+    htm:'color:#f59e0b;border-color:rgba(245,158,11,0.3);background:rgba(245,158,11,0.08)',
+    md:'color:#a78bfa;border-color:rgba(167,139,250,0.3);background:rgba(167,139,250,0.08)',
+    markdown:'color:#a78bfa;border-color:rgba(167,139,250,0.3);background:rgba(167,139,250,0.08)',
+    csv:'color:#1fca78;border-color:rgba(31,202,120,0.3);background:rgba(31,202,120,0.08)',
+    json:'color:#f59e0b;border-color:rgba(245,158,11,0.3);background:rgba(245,158,11,0.08)',
+  };
+  const base = 'font-size:9px;font-weight:700;padding:2px 7px;border-radius:5px;letter-spacing:0.5px;flex-shrink:0;border:1px solid;';
+  return base + (cols[e] || 'color:#8890ad;border-color:rgba(136,144,173,0.3);background:rgba(136,144,173,0.08)');
+}
+
+function parseCSV(text) {
+  return text.trim().split('\n').map(line => {
+    const cells = []; let cur = '', q = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (c === '"') q = !q;
+      else if (c === ',' && !q) { cells.push(cur.trim()); cur = ''; }
+      else cur += c;
+    }
+    cells.push(cur.trim()); return cells;
+  });
+}
+
+function hlJSON(j) {
+  return esc(j).replace(
+    /("(?:\\.|[^"\\])*"(?:\s*:)?|\b(?:true|false)\b|\bnull\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+    m => {
+      if (/^"/.test(m)) return /:$/.test(m) ? `<span class="jk">${m}</span>` : `<span class="js">${m}</span>`;
+      if (/true|false/.test(m)) return `<span class="jb">${m}</span>`;
+      if (/null/.test(m)) return `<span class="jnu">${m}</span>`;
+      return `<span class="jn">${m}</span>`;
+    });
+}
+
+function md(s) {
+  const e = s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return e
+    .replace(/^#{5} (.+)$/gm,'<h5>$1</h5>').replace(/^#{4} (.+)$/gm,'<h4>$1</h4>')
+    .replace(/^#{3} (.+)$/gm,'<h3>$1</h3>').replace(/^#{2} (.+)$/gm,'<h2>$1</h2>').replace(/^# (.+)$/gm,'<h1>$1</h1>')
+    .replace(/\*\*\*(.+?)\*\*\*/g,'<strong><em>$1</em></strong>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/```[\w]*\n?([\s\S]*?)```/g,'<pre><code>$1</code></pre>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/^&gt; (.+)$/gm,'<blockquote><p>$1</p></blockquote>')
+    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g,'<img src="$2" alt="$1">')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/^[-*] (.+)$/gm,'<li>$1</li>').replace(/(<li>.*<\/li>\n?)+/gs,'<ul>$&</ul>')
+    .replace(/^\d+\. (.+)$/gm,'<li>$1</li>').replace(/(<li>.*<\/li>\n?)+/gs,(m,_,__,s)=>m.includes('<ul>')?m:`<ol>${m}</ol>`)
+    .replace(/^---$/gm,'<hr>').replace(/^___$/gm,'<hr>')
+    .replace(/\n\n(?!<)/g,'</p><p>')
+    .replace(/^(?!<[h1-6pulibhrtc\/])(.{1,})/gm,'<p>$1</p>');
+}
+</script>
+</body>
+</html>
